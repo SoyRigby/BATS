@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Bats: una experiencia audiovisual y educativa sobre murciélagos."
+    />
+    <meta name="theme-color" content="#09070d" />
+    <title>Bats — Murciélagos y territorio</title>
+
+    <link rel="stylesheet" href="css/reset.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+
+  <body class="is-loading">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <!--
+      El acceso inicial es necesario: los navegadores bloquean el audio hasta que
+      la persona realiza una acción, como presionar este botón.
+    -->
+    <div class="preloader" id="preloader" role="dialog" aria-modal="true" aria-labelledby="preloader-title">
+      <div class="preloader__halo" aria-hidden="true"></div>
+      <div class="preloader__content">
+        <p class="eyebrow">Experiencia audiovisual</p>
+        <h1 id="preloader-title">Bats</h1>
+        <p>
+          Este sitio utiliza sonido y movimiento. Puedes silenciarlo en cualquier momento.
+        </p>
+        <button class="button button--light" id="enter-button" type="button">
+          Entrar
+        </button>
+        <p class="preloader__note">Al entrar, autorizas la reproducción de audio.</p>
+      </div>
+    </div>
+
+    <!-- p5.js inserta aquí un canvas fijo y decorativo. -->
+    <div class="audio-canvas" id="audio-canvas" aria-hidden="true"></div>
+    <div class="page-grain" aria-hidden="true"></div>
+
+    <header class="site-header" aria-label="Navegación principal">
+      <a class="brand" href="#inicio" aria-label="Bats, ir al inicio">Bats</a>
+      <nav>
+        <ul class="site-nav">
+          <li><a href="#especies">Especies</a></li>
+          <li><a href="#cuidados">Cuidados</a></li>
+          <li><a href="#personas">Personas</a></li>
+        </ul>
+      </nav>
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">
+        <span class="sound-toggle__dot" aria-hidden="true"></span>
+        <span id="sound-label">Sonido</span>
+      </button>
+    </header>
+
+    <main id="contenido">
+      <section class="hero" id="inicio" aria-labelledby="hero-title">
+        <div class="hero__orbit hero__orbit--one" aria-hidden="true"></div>
+        <div class="hero__orbit hero__orbit--two" aria-hidden="true"></div>
+        <div class="hero__content">
+          <p class="eyebrow">Noche · territorio · sonido</p>
+          <h2 id="hero-title">Bats</h2>
+          <p class="hero__intro">
+            Una exploración provisional sobre los murciélagos, las rutas que habitan
+            y las personas que ayudan a protegerlos.
+          </p>
+        </div>
+        <a class="scroll-cue" href="#introduccion">
+          <span>Explorar</span>
+          <span class="scroll-cue__line" aria-hidden="true"></span>
+        </a>
+      </section>
+
+      <section class="intro section-shell" id="introduccion" aria-labelledby="intro-title">
+        <p class="section-index">Introducción</p>
+        <div class="intro__grid">
+          <h2 id="intro-title">Cartografiar lo que ocurre cuando cae la noche.</h2>
+          <div class="prose">
+            <!-- Sustituir por la introducción real del proyecto de geolocalización. -->
+            <p>
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer
+              viverra, justo vitae luctus aliquet, velit turpis fermentum lorem,
+              sed posuere mi neque a justo.
+            </p>
+            <p>
+              Este espacio puede explicar cómo se registran avistamientos, refugios
+              o recorridos sin revelar ubicaciones sensibles para las especies.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="species-section" id="especies" aria-labelledby="species-title">
+        <div class="species-sticky">
+          <div class="species-heading section-shell">
+            <div>
+              <p class="section-index">Archivo de especies</p>
+              <h2 id="species-title">Habitantes del aire</h2>
+            </div>
+            <p class="species-heading__hint">Desplázate para recorrer</p>
+          </div>
+
+          <!-- El desplazamiento vertical se traduce a movimiento horizontal en scroll.js. -->
+          <div class="species-viewport">
+            <div class="species-track" id="species-track">
+              <article class="species-card species-card--lead">
+                <p class="species-card__number">Explora</p>
+                <h3>Una colección en movimiento</h3>
+                <p>
+                  Agrega aquí una nota sobre la diversidad de murciélagos de la región.
+                </p>
+              </article>
+
+              <article class="species-card">
+                <figure>
+                  <img src="img/bats/bat-placeholder.svg" alt="Ilustración provisional de un murciélago insectívoro" />
+                </figure>
+                <div class="species-card__copy">
+                  <p class="species-card__number">Especie de muestra</p>
+                  <h3>Murciélago insectívoro</h3>
+                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                  <span class="tag">Zona por documentar</span>
+                </div>
+              </article>
+
+              <article class="species-card species-card--purple">
+                <figure>
+                  <img src="img/bats/bat-placeholder.svg" alt="Ilustración provisional de un murciélago frugívoro" />
+                </figure>
+                <div class="species-card__copy">
+                  <p class="species-card__number">Especie de muestra</p>
+                  <h3>Murciélago frugívoro</h3>
+                  <p>Lorem ipsum dolor sit amet, sed do eiusmod tempor.</p>
+                  <span class="tag">Coordenadas pendientes</span>
+                </div>
+              </article>
+
+              <article class="species-card species-card--blue">
+                <figure>
+                  <img src="img/bats/bat-placeholder.svg" alt="Ilustración provisional de un murciélago nectarívoro" />
+                </figure>
+                <div class="species-card__copy">
+                  <p class="species-card__number">Especie de muestra</p>
+                  <h3>Murciélago nectarívoro</h3>
+                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                  <span class="tag">Hábitat por investigar</span>
+                </div>
+              </article>
+
+              <article class="species-card species-card--end">
+                <p class="species-card__number">Continúa el archivo</p>
+                <h3>Tu investigación empieza aquí.</h3>
+                <p>Reemplaza estos datos, nombres e imágenes con información verificada.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="care section-shell" id="cuidados" aria-labelledby="care-title">
+        <div class="section-heading">
+          <p class="section-index">Convivencia responsable</p>
+          <h2 id="care-title">Cuidar también es observar a distancia.</h2>
+        </div>
+
+        <div class="care-list">
+          <article class="care-item">
+            <figure class="care-item__media">
+              <img src="img/care/care-placeholder.svg" alt="Imagen provisional sobre observación responsable" />
+            </figure>
+            <div class="care-item__copy">
+              <p class="care-item__label">Cuidado</p>
+              <h3>No tocar ni alimentar</h3>
+              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sustituye este texto con orientación revisada por una persona experta.</p>
+            </div>
+          </article>
+
+          <article class="care-item care-item--reverse">
+            <figure class="care-item__media">
+              <img src="img/care/care-placeholder.svg" alt="Imagen provisional sobre protección de refugios" />
+            </figure>
+            <div class="care-item__copy">
+              <p class="care-item__label">Hábitat</p>
+              <h3>Respetar sus refugios</h3>
+              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas vitae velit at nibh aliquet tempor.</p>
+            </div>
+          </article>
+
+          <article class="care-item">
+            <figure class="care-item__media">
+              <img src="img/care/care-placeholder.svg" alt="Imagen provisional sobre iluminación nocturna" />
+            </figure>
+            <div class="care-item__copy">
+              <p class="care-item__label">Entorno</p>
+              <h3>Reducir la luz innecesaria</h3>
+              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer viverra justo vitae luctus aliquet.</p>
+            </div>
+          </article>
+
+          <article class="care-item care-item--reverse">
+            <figure class="care-item__media">
+              <img src="img/care/care-placeholder.svg" alt="Imagen provisional sobre registro de avistamientos" />
+            </figure>
+            <div class="care-item__copy">
+              <p class="care-item__label">Registro</p>
+              <h3>Documentar sin poner en riesgo</h3>
+              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Agrega aquí el protocolo de geolocalización del proyecto.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="people section-shell" id="personas" aria-labelledby="people-title">
+        <div class="section-heading section-heading--split">
+          <p class="section-index">Personas cuidadoras</p>
+          <h2 id="people-title">Quienes escuchan la noche.</h2>
+          <p>Perfiles provisionales. No representan testimonios reales.</p>
+        </div>
+
+        <div class="people-list">
+          <article class="person-card">
+            <figure>
+              <img src="img/people/person-placeholder.svg" alt="Retrato provisional de una persona cuidadora" />
+            </figure>
+            <div class="person-card__copy">
+              <p class="person-card__role">Perfil de muestra · Conservación</p>
+              <h3>Nombre pendiente</h3>
+              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aquí puede ir una entrevista breve o descripción de su trabajo.</p>
+            </div>
+          </article>
+
+          <article class="person-card person-card--reverse">
+            <figure>
+              <img src="img/people/person-placeholder.svg" alt="Retrato provisional de una persona investigadora" />
+            </figure>
+            <div class="person-card__copy">
+              <p class="person-card__role">Perfil de muestra · Investigación</p>
+              <h3>Nombre pendiente</h3>
+              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sustituye este contenido con información y permisos reales.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__top section-shell">
+        <p class="eyebrow">Fin del recorrido</p>
+        <button class="back-to-top" id="back-to-top" type="button">
+          Volver arriba
+        </button>
+      </div>
+      <div class="site-footer__bottom section-shell">
+        <p>Bats — Proyecto estudiantil de geolocalización</p>
+        <p>Centro · Escuela</p>
+        <p>2027</p>
+      </div>
+    </footer>
+
+    <noscript>
+      <p class="noscript-message">Activa JavaScript para experimentar el scroll y el fondo audiovisual.</p>
+    </noscript>
+
+    <!-- Librerías fijadas a versiones concretas para que el starter sea reproducible. -->
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
+    <script src="js/scroll.js"></script>
+    <script src="js/audio-visualizer.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
