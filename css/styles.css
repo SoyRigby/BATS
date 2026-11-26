@@ -202,6 +202,9 @@ html:has(.acceso[open]) { overflow: hidden; }
   padding: 5rem var(--margen) 8rem;
 }
 .portada h1 { width: min(100%, 80rem, 165svh); }
+@media (prefers-reduced-motion: no-preference) {
+  .portada { margin-bottom: 63svh; }
+}
 .portada img, .acceso__contenido img { width: 100%; height: auto; }
 .portada__ecos {
   position: fixed;

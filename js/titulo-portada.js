@@ -32,11 +32,14 @@
         float indice = floor(origen.x * 27.0 / 1024.0);
         float banda = (indice - 13.0) / 13.0;
         float borde = abs(banda);
-        // Las franjas exteriores empiezan primero y salen mientras las interiores aún se forman.
+        // Las franjas se forman de afuera hacia adentro y salen en cinco pulsos.
         float faseLocal = u_progreso - 0.38 * (1.0 - borde);
         float curvatura = smoothstep(0.0, 0.22, faseLocal);
         float unionFranjas = smoothstep(0.07, 0.34, faseLocal);
-        float salida = smoothstep(0.34, 0.62, faseLocal);
+        float pulso = min(4.0, floor((1.0 - borde) * 5.0));
+        float inicioPulso = 0.416 + 0.076 * pulso;
+        float avancePulso = smoothstep(inicioPulso, inicioPulso + 0.22, u_progreso);
+        float salida = 1.0 - (1.0 - avancePulso) * (1.0 - avancePulso);
         float altura = 137.0 + 76.0 * pow(borde, 1.4);
         float arco = sign(banda) * (4.0 + 23.0 * pow(borde, 1.3));
         bool franja = a_tinta.w < 0.0;
@@ -75,7 +78,7 @@
         float mitad = franja ? a_tinta.z : origen.x - 512.0;
         float direccion = banda < 0.0 || (banda == 0.0 && mitad < 0.0) ? -1.0 : 1.0;
         posicion.x += direccion * (u_vista.x / u_caja.z) * 0.66 * salida;
-        v_opacidad *= 1.0 - smoothstep(0.45, 0.62, faseLocal);
+        v_opacidad *= 1.0 - smoothstep(inicioPulso + 0.11, inicioPulso + 0.26, u_progreso);
         vec2 pantalla = u_caja.xy + posicion * u_caja.zw;
         gl_Position = vec4(pantalla / u_vista * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
         gl_PointSize = franja ? u_tamano.y : u_tamano.x;
@@ -152,7 +155,7 @@
     const distancia = -portada.getBoundingClientRect().top;
     const alto = window.innerHeight;
     const ancho = window.innerWidth;
-    const progreso = distancia / Math.max(1, alto * .63);
+    const progreso = distancia / Math.max(1, alto * 1.26);
     const caja = logo.getBoundingClientRect();
     const animada = cantidad > 0 && !gl.isContextLost() && !acceso.open &&
       !movimientoReducido.matches && progreso > 0;
