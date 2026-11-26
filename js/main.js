@@ -6,15 +6,10 @@
   const controlesAcceso = acceso.querySelectorAll("p, .acceso__opciones");
   const portada = document.querySelector("#inicio h1");
   const tituloPortada = portada.querySelector("img");
-  const botonSonido = document.querySelector("#sonido");
   const flechaPortada = document.querySelector(".portada__flecha");
+  const reproductor = document.querySelector("#reproductor");
   const movimientoReducido = window.matchMedia("(prefers-reduced-motion: reduce)");
   let entrando = false;
-
-  function mostrarEstadoSonido(activo) {
-    botonSonido.setAttribute("aria-pressed", String(activo));
-    botonSonido.textContent = activo ? "Silenciar" : "Activar sonido";
-  }
 
   async function entrar(conSonido) {
     if (entrando) return;
@@ -22,13 +17,7 @@
 
     window.BatsScroll.reiniciar();
     window.scrollTo({ top: 0, behavior: "instant" });
-    if (conSonido) {
-      botonSonido.disabled = true;
-      window.BatsAudio.start()
-        .then(mostrarEstadoSonido)
-        .catch(() => mostrarEstadoSonido(false))
-        .finally(() => { botonSonido.disabled = false; });
-    }
+    window.BatsAudio.iniciar(conSonido);
 
     if (!movimientoReducido.matches) {
       const origen = tituloAcceso.getBoundingClientRect();
@@ -56,10 +45,10 @@
     }
 
     acceso.close();
-    botonSonido.hidden = false;
+    reproductor.hidden = false;
     portada.focus({ preventScroll: true });
     if (!movimientoReducido.matches) {
-      [botonSonido, flechaPortada.querySelector("svg")].forEach((control) => {
+      [reproductor, flechaPortada.querySelector("svg")].forEach((control) => {
         control.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: "ease-out" });
       });
     }
@@ -70,17 +59,6 @@
   acceso.addEventListener("cancel", (evento) => {
     evento.preventDefault();
     entrar(false);
-  });
-
-  botonSonido.addEventListener("click", async () => {
-    botonSonido.disabled = true;
-    try {
-      mostrarEstadoSonido(await window.BatsAudio.toggleMute());
-    } catch {
-      mostrarEstadoSonido(false);
-    } finally {
-      botonSonido.disabled = false;
-    }
   });
 
   flechaPortada.addEventListener("click", (evento) => {
@@ -96,12 +74,14 @@
     window.scrollTo({ top: 0, behavior: movimientoReducido.matches ? "instant" : "smooth" });
   });
 
-  function actualizarFlecha() {
-    flechaPortada.classList.toggle("oculta", window.scrollY > 0);
+  function actualizarControlesPortada() {
+    const desplazado = window.scrollY > 0;
+    flechaPortada.classList.toggle("oculta", desplazado);
+    reproductor.classList.toggle("compacto", desplazado);
   }
 
-  window.addEventListener("scroll", actualizarFlecha, { passive: true });
-  actualizarFlecha();
+  window.addEventListener("scroll", actualizarControlesPortada, { passive: true });
+  actualizarControlesPortada();
 
   acceso.showModal();
 })();

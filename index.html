@@ -12,9 +12,11 @@
     <script src="js/audio-visualizer.js" defer></script>
     <script src="js/scroll.js" defer></script>
     <script src="js/main.js" defer></script>
+    <script src="js/ondas.js" defer></script>
   </head>
   <body>
     <dialog class="acceso" id="acceso" aria-labelledby="titulo-acceso">
+      <div class="onda onda--pantalla" data-onda="grano" aria-hidden="true"></div>
       <div class="acceso__contenido">
         <h2 id="titulo-acceso"><img src="img/figma/portada.svg" alt="BATS — Bio Acoustic Tracking System" width="1024" height="370" /></h2>
         <p>Explora el mundo sonoro de los murciélagos de la Ciudad de México.</p>
@@ -25,9 +27,42 @@
       </div>
     </dialog>
 
-    <button class="sonido" id="sonido" type="button" aria-pressed="false" hidden>Activar sonido</button>
+    <audio id="grabacion" src="audio/tracks/canoso-ecolocalizacion-bucle.flac" loop muted preload="auto"></audio>
+    <aside class="reproductor" id="reproductor" aria-label="Reproductor de audio" hidden>
+      <button class="sonido" id="sonido" type="button" aria-label="Activar sonido" title="Activar sonido" data-silenciado="true">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 4 6 8H3v8h3l5 4z" />
+          <path class="sonido__ondas" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+          <path class="sonido__silencio" d="m15 9 6 6m0-6-6 6" />
+        </svg>
+      </button>
+      <div class="reproductor__informacion">
+        <div>
+          <p class="reproductor__titulo">Canoso de cola peluda</p>
+          <p class="reproductor__detalle">Ecolocalización · <a href="https://www.usgs.gov/media/audio/hoary-bat-lasiurus-cinereus-echo-call">USGS</a></p>
+          <p id="aviso-sonido" role="status" hidden>No se pudo reproducir el audio.</p>
+        </div>
+        <button class="visualizacion" id="visualizacion" type="button" aria-label="Animación de ondas" aria-pressed="false" title="Activar animación de ondas">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12h4l3-7 4 14 3-7h6" />
+            <path class="visualizacion__desactivada" d="m3 3 18 18" />
+          </svg>
+        </button>
+      </div>
+    </aside>
 
     <main id="contenido">
+      <div class="fondos" aria-hidden="true">
+        <div class="fondos__capa activa" data-fondo="inicio">
+          <div class="onda onda--pantalla" data-onda="grano"></div>
+        </div>
+        <div class="fondos__capa fondos__capa--izquierda" data-fondo="introduccion">
+          <div class="onda onda--lateral" data-onda="contornos"></div>
+        </div>
+        <div class="fondos__capa fondos__capa--derecha" data-fondo="cuidados">
+          <div class="onda onda--lateral onda--derecha" data-onda="contornos"></div>
+        </div>
+      </div>
       <header class="portada" id="inicio">
         <h1 tabindex="-1"><img src="img/figma/portada.svg" alt="BATS — Bio Acoustic Tracking System" width="1024" height="370" /></h1>
         <a class="portada__flecha" href="#introduccion" aria-label="Desplázate a ¿Qué es BATS?">
@@ -38,7 +73,6 @@
       </header>
 
       <section class="introduccion" id="introduccion" aria-labelledby="titulo-introduccion">
-        <div class="introduccion__fondo" aria-hidden="true"><img class="onda onda--introduccion" src="img/Recurso%201.svg" alt="" aria-hidden="true" /></div>
         <div class="introduccion__contenido">
           <h2 id="titulo-introduccion">¿Qué<br /> es<br /> BATS?</h2>
           <div class="introduccion__tarjetas">
@@ -51,7 +85,7 @@
       </section>
 
       <section id="especies" aria-labelledby="titulo-especies">
-        <div class="intertitulo intertitulo--especies"><img class="onda onda--especies" src="img/Recurso%201.svg" alt="" aria-hidden="true" /><h2 id="titulo-especies">Especies de murciélagos en CDMX</h2></div>
+        <div class="intertitulo intertitulo--especies"><h2 id="titulo-especies">Especies de murciélagos en CDMX</h2></div>
         <div class="especies">
           <div class="especies__escena">
             <div class="especies__pista">
@@ -135,9 +169,8 @@
         </div>
       </section>
 
-      <section class="mapa" aria-label="Mapa de especies de murciélagos en la Ciudad de México">
+      <section class="mapa" id="mapa" aria-label="Mapa de especies de murciélagos en la Ciudad de México">
         <div class="mapa__escena">
-          <img class="onda onda--mapa" src="img/Recurso%201.svg" alt="" aria-hidden="true" />
           <figure class="mapa__figura">
             <img src="img/figma/mapa.png" width="1200" height="1604" alt="Mapa de las alcaldías de la Ciudad de México" />
             <img class="mapa__marcador" style="--x:18.1%;--y:49.7%;--ancho:24.4%" src="img/figma/mapa-1.jpg" alt="Canoso de cola peluda" />
@@ -150,7 +183,6 @@
       </section>
 
       <section class="cuidados" id="cuidados" aria-labelledby="titulo-cuidados">
-        <img class="onda onda--cuidados" src="img/Recurso%201.svg" alt="" aria-hidden="true" />
         <header class="intertitulo intertitulo--cuidados"><h2 id="titulo-cuidados"><span>TIPS</span> ¿Cómo cuidarlos?</h2></header>
         <article class="consejo consejo--linterna">
           <p>Deja zonas oscuras por la noche. Apaga las luces exteriores que no necesites. Si necesitas un foco, procura que sea tenue y apunte al piso, lejos de árboles y entradas de refugios.</p>
@@ -171,7 +203,6 @@
       </section>
 
       <section class="personas" id="personas" aria-labelledby="titulo-personas">
-        <img class="onda onda--personas" src="img/Recurso%201.svg" alt="" aria-hidden="true" />
         <header class="intertitulo intertitulo--personas">
           <h2 id="titulo-personas">¿Quieres saber más?</h2>
           <p>Estos son unos de los principales defensores de los murciélagos en CDMX</p>

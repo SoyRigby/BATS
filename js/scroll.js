@@ -9,11 +9,6 @@
   const mapa = document.querySelector(".mapa");
   const marcadores = [...mapa.querySelectorAll(".mapa__marcador")];
   const perfiles = [...document.querySelectorAll(".perfil")];
-  const ondas = [...document.querySelectorAll(".onda")].map((onda) => ({
-    onda,
-    escena: onda.parentElement
-  }));
-
   let recorrido = 0;
   let cuadro = 0;
   let pistaMostrada = false;
@@ -44,6 +39,7 @@
 
   function actualizar() {
     cuadro = 0;
+    window.BatsOndas?.actualizarFondos();
     if (movimientoReducido.matches) {
       actualizarPuntero();
       return;
@@ -70,13 +66,6 @@
       perfil.style.setProperty("--entrada", `${(1 - entrada) * 100}%`);
     });
 
-    ondas.forEach(({ onda, escena: zona }, indice) => {
-      if (indice === 0) return;
-      const rect = zona.getBoundingClientRect();
-      if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
-      const posicionOnda = limitar((window.innerHeight - rect.top) / (window.innerHeight + rect.height));
-      onda.style.setProperty("--onda-desplazamiento", `${(posicionOnda - 0.5) * (56 + indice * 14)}px`);
-    });
   }
 
   function solicitarCuadro() {
@@ -100,7 +89,6 @@
     carrusel.style.height = animar ? `${escena.offsetHeight + recorrido}px` : "";
     if (!animar) {
       pista.style.transform = "";
-      ondas.forEach(({ onda }) => onda.style.removeProperty("--onda-desplazamiento"));
     }
     solicitarCuadro();
   }
