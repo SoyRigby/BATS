@@ -203,6 +203,14 @@ html:has(.acceso[open]) { overflow: hidden; }
 }
 .portada h1 { width: min(100%, 80rem, 165svh); }
 .portada img, .acceso__contenido img { width: 100%; height: auto; }
+.portada__ecos {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .portada__flecha {
   position: absolute;
   bottom: clamp(1.5rem, 8svh, 6rem);
