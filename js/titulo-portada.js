@@ -25,7 +25,6 @@
       uniform vec2 u_vista;
       uniform vec2 u_tamano;
       uniform float u_progreso;
-      uniform float u_opacidad;
       varying float v_opacidad;
 
       void main() {
@@ -33,9 +32,12 @@
         float indice = floor(origen.x * 27.0 / 1024.0);
         float banda = (indice - 13.0) / 13.0;
         float borde = abs(banda);
-        float curvatura = smoothstep(0.0, 0.37, u_progreso);
-        float unionFranjas = smoothstep(0.14, 0.59, u_progreso);
-        float altura = 100.0 + 69.0 * pow(borde, 1.4);
+        // Las franjas exteriores empiezan primero y salen mientras las interiores aún se forman.
+        float faseLocal = u_progreso - 0.38 * (1.0 - borde);
+        float curvatura = smoothstep(0.0, 0.22, faseLocal);
+        float unionFranjas = smoothstep(0.07, 0.34, faseLocal);
+        float salida = smoothstep(0.34, 0.62, faseLocal);
+        float altura = 137.0 + 76.0 * pow(borde, 1.4);
         float arco = sign(banda) * (4.0 + 23.0 * pow(borde, 1.3));
         bool franja = a_tinta.w < 0.0;
         float densidadTinta = franja ? -a_tinta.w - 1.0 : a_tinta.w;
@@ -53,7 +55,7 @@
         float eje = 512.0 + banda * 488.0 + arco * perfil * perfil;
         vec2 posicion = origen;
         if (franja) {
-          float crecimiento = smoothstep(0.10, 0.54, u_progreso);
+          float crecimiento = smoothstep(0.06, 0.32, faseLocal);
           posicion = vec2(eje + a_tinta.z * perfil * anchura * crecimiento, 185.0 + altura * y);
           v_opacidad = brillo * crecimiento;
         } else {
@@ -70,7 +72,10 @@
           posicion.x = mix(posicion.x, eje + remate, unionFranjas);
           v_opacidad = mix(1.0, brillo, unionFranjas);
         }
-        v_opacidad *= u_opacidad;
+        float mitad = franja ? a_tinta.z : origen.x - 512.0;
+        float direccion = banda < 0.0 || (banda == 0.0 && mitad < 0.0) ? -1.0 : 1.0;
+        posicion.x += direccion * (u_vista.x / u_caja.z) * 0.66 * salida;
+        v_opacidad *= 1.0 - smoothstep(0.45, 0.62, faseLocal);
         vec2 pantalla = u_caja.xy + posicion * u_caja.zw;
         gl_Position = vec4(pantalla / u_vista * vec2(2.0, -2.0) + vec2(-1.0, 1.0), 0.0, 1.0);
         gl_PointSize = franja ? u_tamano.y : u_tamano.x;
@@ -99,7 +104,6 @@
   const vistaUniforme = gl.getUniformLocation(programa, "u_vista");
   const tamanoUniforme = gl.getUniformLocation(programa, "u_tamano");
   const progresoUniforme = gl.getUniformLocation(programa, "u_progreso");
-  const opacidadUniforme = gl.getUniformLocation(programa, "u_opacidad");
   let cantidad = 0;
   let cuadro = 0;
 
@@ -148,14 +152,11 @@
     const distancia = -portada.getBoundingClientRect().top;
     const alto = window.innerHeight;
     const ancho = window.innerWidth;
-    const progreso = distancia / Math.max(1, alto * .68);
+    const progreso = distancia / Math.max(1, alto * .63);
     const caja = logo.getBoundingClientRect();
-    const salida = Math.max(0, distancia - alto * .68 * .59);
-    const cima = caja.top + distancia - salida;
-    const opacidad = 1 - Math.min(1, salida / Math.max(1, (caja.bottom + distancia) * .82));
     const animada = cantidad > 0 && !gl.isContextLost() && !acceso.open &&
       !movimientoReducido.matches && progreso > 0;
-    const activa = animada && opacidad > 0;
+    const activa = animada && progreso < 1;
     ecos.hidden = !activa;
     logo.style.opacity = animada ? "0" : "";
     if (!activa) return;
@@ -172,11 +173,10 @@
     const escalaY = caja.height / 370;
     gl.viewport(0, 0, pixelesAncho, pixelesAlto);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform4f(cajaUniforme, caja.left, cima, escalaX, escalaY);
+    gl.uniform4f(cajaUniforme, caja.left, caja.top + distancia, escalaX, escalaY);
     gl.uniform2f(vistaUniforme, ancho, alto);
     gl.uniform2f(tamanoUniforme, Math.max(1, escalaX * densidad), Math.max(1.5, escalaX * densidad * 2.2));
     gl.uniform1f(progresoUniforme, progreso);
-    gl.uniform1f(opacidadUniforme, opacidad);
     gl.drawArrays(gl.POINTS, 0, cantidad);
   }
 
