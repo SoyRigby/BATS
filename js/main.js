@@ -82,9 +82,8 @@
   }
 
   window.addEventListener("scroll", actualizarControlesPortada, { passive: true });
-  actualizarControlesPortada();
-
-  acceso.showModal();
+  if (window.BatsAudio.recordarSilencio) acceso.after(reproductor);
+  else acceso.showModal();
   actualizarControlesPortada();
   window.BatsAudio.previsualizar();
 })();

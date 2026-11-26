@@ -10,6 +10,7 @@
   const avatar = informacion.querySelector(".reproductor__avatar");
   const cambio = document.querySelector(".reproductor__cambio");
   const anuncio = document.querySelector("#pista-actual");
+  const preferenciaSilencio = "bats.sinSonido";
   const intervalo = .008;
   const pistas = [
     {
@@ -143,6 +144,17 @@
 
   async function iniciar(conSonido) {
     silenciado = !conSonido;
+    try {
+      if (silenciado) localStorage.setItem(preferenciaSilencio, "true");
+      else localStorage.removeItem(preferenciaSilencio);
+    } catch {
+      // La preferencia se conserva en memoria si el almacenamiento no está disponible.
+    }
+    if (silenciado) {
+      animacionCambio?.cancel();
+      anuncio.textContent = "";
+    }
+    actualizarBoton();
     aviso.hidden = true;
     try {
       if (!contexto) {
@@ -267,6 +279,7 @@
     credito.textContent = pista.fuente;
     credito.href = pista.enlace;
     avatar.src = pista.retrato;
+    if (silenciado || contexto?.state !== "running") return;
     cambio.querySelector("img").src = pista.retrato;
     cambio.querySelector("p").textContent = pista.nombre;
     anuncio.textContent = `Pista actual: ${pista.nombre}`;
@@ -395,6 +408,13 @@
   pistas.reduce((anterior, pista) => anterior.then(() => prepararPista(pista)), Promise.resolve());
 
   window.BatsAudio = {
+    get recordarSilencio() {
+      try {
+        return localStorage.getItem(preferenciaSilencio) === "true";
+      } catch {
+        return false;
+      }
+    },
     previsualizar() { reproducir(indiceSolicitado); },
     iniciar,
     enfocar,

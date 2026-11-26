@@ -123,7 +123,7 @@ html:has(.acceso[open]) { overflow: hidden; }
   max-width: min(19rem, calc(100vw - 6rem));
   padding-inline: .55rem .6rem;
 }
-.reproductor.compacto .reproductor__informacion {
+.reproductor:is(.compacto, :has(.sonido[data-silenciado="true"])) .reproductor__informacion {
   position: absolute;
   top: -1px;
   right: 100%;
@@ -136,7 +136,7 @@ html:has(.acceso[open]) { overflow: hidden; }
   visibility: hidden;
   pointer-events: none;
 }
-.reproductor.compacto:is(:hover, :has(:focus-visible)) .reproductor__informacion {
+.reproductor:is(.compacto, :has(.sonido[data-silenciado="true"])):is(:hover, :has(:focus-visible)) .reproductor__informacion {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -176,9 +176,9 @@ html:has(.acceso[open]) { overflow: hidden; }
   opacity: 0;
   pointer-events: none;
 }
-.reproductor.compacto:not(:hover, :has(:focus-visible)) .reproductor__cambio { display: flex; }
+.reproductor.compacto:not(:hover, :has(:focus-visible), :has(.sonido[data-silenciado="true"])) .reproductor__cambio { display: flex; }
 @media (prefers-reduced-motion: reduce) {
-  .reproductor.compacto .reproductor__informacion { transition: none; }
+  .reproductor:is(.compacto, :has(.sonido[data-silenciado="true"])) .reproductor__informacion { transition: none; }
 }
 .reproductor__informacion > div { min-width: 0; }
 .sonido, .visualizacion {
