@@ -1,22 +1,14 @@
-# Bats
+# BATS
 
-BATS Starter estático.
+Experiencia audiovisual sobre los murciélagos de la Ciudad de México.
 
-## Uso
+## Vista previa
 
-Abre `index.html` desde un servidor local. Por ejemplo, con la extensión Live Server de VS Code. El acceso por servidor evita restricciones del navegador al cargar medios locales.
+Sirve la carpeta del proyecto con Live Server y abre `index.html`. El sitio no requiere compilación ni dependencias externas.
 
-El proyecto no requiere compilación ni instalación de paquetes. Utiliza Lenis y p5.js mediante CDN.
+## Ajustes del recorrido
 
-## Estructura
-
-- `css/`: reset y estilos visuales.
-- `img/`: marcadores SVG que deben reemplazarse por fotografías autorizadas.
-- `js/scroll.js`: Lenis y recorrido horizontal.
-- `js/audio-visualizer.js`: Web Audio y canvas de p5.js.
-- `js/main.js`: preloader y controles generales.
-- `audio/tracks/`: lugar para las pistas finales.
-
-## Contenido provisional
-
-Los nombres de especies, perfiles y textos son ejemplos. Deben sustituirse por información investigada y verificada. Evita publicar coordenadas exactas de refugios sensibles.
+- `css/styles.css` define los tamaños y las capas de cada sección. Las clases `.onda--…` permiten ajustar el tamaño, la posición y la opacidad de cada onda.
+- `js/scroll.js` vincula el carrusel, las apariciones del mapa y el deslizamiento de los perfiles con el desplazamiento vertical.
+- `js/audio-visualizer.js` conserva el ambiente sintetizado del proyecto inicial. Las pistas definitivas pueden guardarse en `audio/tracks/`.
+- `fuentes/BATS-Regular.otf` se usa en los encabezados. La portada usa `img/figma/portada.svg` mientras se termina la fuente del logotipo.

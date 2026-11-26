@@ -1,273 +1,210 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-MX">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="Bats: una experiencia audiovisual y educativa sobre murciélagos."
-    />
-    <meta name="theme-color" content="#09070d" />
-    <title>Bats — Murciélagos y territorio</title>
-
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1a1a1a" />
+    <meta name="description" content="BATS explora la relación entre los murciélagos, el sonido y la Ciudad de México." />
+    <title>BATS — Murciélagos de la Ciudad de México</title>
+    <link rel="preload" href="fuentes/BATS-Regular.otf" as="font" type="font/otf" crossorigin />
     <link rel="stylesheet" href="css/reset.css" />
     <link rel="stylesheet" href="css/styles.css" />
+    <script src="js/audio-visualizer.js" defer></script>
+    <script src="js/scroll.js" defer></script>
+    <script src="js/main.js" defer></script>
   </head>
-
-  <body class="is-loading">
-    <a class="skip-link" href="#contenido">Saltar al contenido</a>
-
-    <!--
-      El acceso inicial es necesario: los navegadores bloquean el audio hasta que
-      la persona realiza una acción, como presionar este botón.
-    -->
-    <div class="preloader" id="preloader" role="dialog" aria-modal="true" aria-labelledby="preloader-title">
-      <div class="preloader__halo" aria-hidden="true"></div>
-      <div class="preloader__content">
-        <p class="eyebrow">Experiencia audiovisual</p>
-        <h1 id="preloader-title">Bats</h1>
-        <p>
-          Este sitio utiliza sonido y movimiento. Puedes silenciarlo en cualquier momento.
-        </p>
-        <button class="button button--light" id="enter-button" type="button">
-          Entrar
-        </button>
-        <p class="preloader__note">Al entrar, autorizas la reproducción de audio.</p>
+  <body>
+    <dialog class="acceso" id="acceso" aria-labelledby="titulo-acceso">
+      <div class="acceso__contenido">
+        <h2 id="titulo-acceso"><img src="img/figma/portada.svg" alt="BATS — Bio Acoustic Tracking System" width="1024" height="370" /></h2>
+        <p>Explora el mundo sonoro de los murciélagos de la Ciudad de México.</p>
+        <div class="acceso__opciones">
+          <button type="button" id="entrar" autofocus>Entrar</button>
+          <button type="button" id="entrar-sin-sonido">Entrar sin sonido</button>
+        </div>
       </div>
-    </div>
+    </dialog>
 
-    <!-- p5.js inserta aquí un canvas fijo y decorativo. -->
-    <div class="audio-canvas" id="audio-canvas" aria-hidden="true"></div>
-    <div class="page-grain" aria-hidden="true"></div>
-
-    <header class="site-header" aria-label="Navegación principal">
-      <a class="brand" href="#inicio" aria-label="Bats, ir al inicio">Bats</a>
-      <nav>
-        <ul class="site-nav">
-          <li><a href="#especies">Especies</a></li>
-          <li><a href="#cuidados">Cuidados</a></li>
-          <li><a href="#personas">Personas</a></li>
-        </ul>
-      </nav>
-      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">
-        <span class="sound-toggle__dot" aria-hidden="true"></span>
-        <span id="sound-label">Sonido</span>
-      </button>
-    </header>
+    <button class="sonido" id="sonido" type="button" aria-pressed="false" hidden>Activar sonido</button>
 
     <main id="contenido">
-      <section class="hero" id="inicio" aria-labelledby="hero-title">
-        <div class="hero__orbit hero__orbit--one" aria-hidden="true"></div>
-        <div class="hero__orbit hero__orbit--two" aria-hidden="true"></div>
-        <div class="hero__content">
-          <p class="eyebrow">Noche · territorio · sonido</p>
-          <h2 id="hero-title">Bats</h2>
-          <p class="hero__intro">
-            Una exploración provisional sobre los murciélagos, las rutas que habitan
-            y las personas que ayudan a protegerlos.
-          </p>
-        </div>
-        <a class="scroll-cue" href="#introduccion">
-          <span>Explorar</span>
-          <span class="scroll-cue__line" aria-hidden="true"></span>
+      <header class="portada" id="inicio">
+        <h1 tabindex="-1"><img src="img/figma/portada.svg" alt="BATS — Bio Acoustic Tracking System" width="1024" height="370" /></h1>
+        <a class="portada__flecha" href="#introduccion" aria-label="Desplázate a ¿Qué es BATS?">
+          <svg viewBox="0 0 72 58" width="72" height="58" aria-hidden="true">
+            <path d="M36 8v41M10 36l26 13 26-13" />
+          </svg>
         </a>
-      </section>
+      </header>
 
-      <section class="intro section-shell" id="introduccion" aria-labelledby="intro-title">
-        <p class="section-index">Introducción</p>
-        <div class="intro__grid">
-          <h2 id="intro-title">Cartografiar lo que ocurre cuando cae la noche.</h2>
-          <div class="prose">
-            <!-- Sustituir por la introducción real del proyecto de geolocalización. -->
-            <p>
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer
-              viverra, justo vitae luctus aliquet, velit turpis fermentum lorem,
-              sed posuere mi neque a justo.
-            </p>
-            <p>
-              Este espacio puede explicar cómo se registran avistamientos, refugios
-              o recorridos sin revelar ubicaciones sensibles para las especies.
-            </p>
+      <section class="introduccion" id="introduccion" aria-labelledby="titulo-introduccion">
+        <div class="introduccion__fondo" aria-hidden="true"><img class="onda onda--introduccion" src="img/Recurso%201.svg" alt="" aria-hidden="true" /></div>
+        <div class="introduccion__contenido">
+          <h2 id="titulo-introduccion">¿Qué<br /> es<br /> BATS?</h2>
+          <div class="introduccion__tarjetas">
+          <article class="introduccion__tarjeta"><h3>BIO ACOUSTIC TRACKING SYSTEM</h3><p>BATS explora cómo el ruido de la Ciudad de México afecta a los murciélagos que se orientan mediante la ecolocalización.</p></article>
+          <article class="introduccion__tarjeta"><h3>NOTAMOS UNA PROBLEMÁTICA</h3><p>Los sonidos de la ciudad continúan hasta altas horas de la noche, cuando estos mamíferos salen a cazar, polinizar y alimentarse de las pocas frutas disponibles en el entorno urbano.</p></article>
+          <article class="introduccion__tarjeta"><h3>PERCEPCIÓN QUE QUEREMOS CAMBIAR</h3><p>El proyecto busca mostrar que los murciélagos no son un peligro, una plaga ni invasores.</p></article>
+          <article class="introduccion__tarjeta"><h3>MENSAJE DE ESTE PROYECTO</h3><p>Informar sobre lo delicado que es no considerar a los murciélagos en nuestro entorno, pues forman parte de nuestra comunidad y contribuyen al buen funcionamiento del ciclo de vida de la fauna urbana.</p></article>
           </div>
         </div>
       </section>
 
-      <section class="species-section" id="especies" aria-labelledby="species-title">
-        <div class="species-sticky">
-          <div class="species-heading section-shell">
-            <div>
-              <p class="section-index">Archivo de especies</p>
-              <h2 id="species-title">Habitantes del aire</h2>
-            </div>
-            <p class="species-heading__hint">Desplázate para recorrer</p>
-          </div>
-
-          <!-- El desplazamiento vertical se traduce a movimiento horizontal en scroll.js. -->
-          <div class="species-viewport">
-            <div class="species-track" id="species-track">
-              <article class="species-card species-card--lead">
-                <p class="species-card__number">Explora</p>
-                <h3>Una colección en movimiento</h3>
-                <p>
-                  Agrega aquí una nota sobre la diversidad de murciélagos de la región.
-                </p>
-              </article>
-
-              <article class="species-card">
-                <figure>
-                  <img src="img/bats/bat-placeholder.svg" alt="Ilustración provisional de un murciélago insectívoro" />
-                </figure>
-                <div class="species-card__copy">
-                  <p class="species-card__number">Especie de muestra</p>
-                  <h3>Murciélago insectívoro</h3>
-                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                  <span class="tag">Zona por documentar</span>
-                </div>
-              </article>
-
-              <article class="species-card species-card--purple">
-                <figure>
-                  <img src="img/bats/bat-placeholder.svg" alt="Ilustración provisional de un murciélago frugívoro" />
-                </figure>
-                <div class="species-card__copy">
-                  <p class="species-card__number">Especie de muestra</p>
-                  <h3>Murciélago frugívoro</h3>
-                  <p>Lorem ipsum dolor sit amet, sed do eiusmod tempor.</p>
-                  <span class="tag">Coordenadas pendientes</span>
-                </div>
-              </article>
-
-              <article class="species-card species-card--blue">
-                <figure>
-                  <img src="img/bats/bat-placeholder.svg" alt="Ilustración provisional de un murciélago nectarívoro" />
-                </figure>
-                <div class="species-card__copy">
-                  <p class="species-card__number">Especie de muestra</p>
-                  <h3>Murciélago nectarívoro</h3>
-                  <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                  <span class="tag">Hábitat por investigar</span>
-                </div>
-              </article>
-
-              <article class="species-card species-card--end">
-                <p class="species-card__number">Continúa el archivo</p>
-                <h3>Tu investigación empieza aquí.</h3>
-                <p>Reemplaza estos datos, nombres e imágenes con información verificada.</p>
-              </article>
+      <section id="especies" aria-labelledby="titulo-especies">
+        <div class="intertitulo intertitulo--especies"><img class="onda onda--especies" src="img/Recurso%201.svg" alt="" aria-hidden="true" /><h2 id="titulo-especies">Especies de murciélagos en CDMX</h2></div>
+        <div class="especies">
+          <div class="especies__escena">
+            <div class="especies__pista">
+          <article class="especie">
+            <button class="especie__boton" type="button" aria-labelledby="nombre-frugivoro" aria-describedby="datos-frugivoro" aria-pressed="false">
+              <span class="especie__caras">
+                <img class="especie__frente" src="img/figma/frugivoro.jpg" alt="" width="931" height="931" />
+                <span class="especie__reverso">
+                  <svg class="especie__nombre" viewBox="0 0 100 100" aria-hidden="true">
+                    <path id="arco-frugivoro" d="M 8 50 A 42 42 0 0 1 92 50" fill="none" />
+                    <text><textPath href="#arco-frugivoro" startOffset="75%" text-anchor="middle">Frugívoro gigante</textPath></text>
+                  </svg>
+                  <span class="solo-lectores" id="nombre-frugivoro">Frugívoro gigante</span>
+                  <span id="datos-frugivoro"><i>Artibeus lituratus</i><br />Se alimenta principalmente de frutos. CDMX: registro aislado en Iztapalapa, posiblemente por transporte accidental; sin población residente confirmada en las fuentes consultadas.</span>
+                </span>
+              </span>
+            </button>
+          </article>
+          <article class="especie">
+            <button class="especie__boton" type="button" aria-labelledby="nombre-trompudo" aria-describedby="datos-trompudo" aria-pressed="false">
+              <span class="especie__caras">
+                <img class="especie__frente" src="img/figma/trompudo.jpg" alt="" width="931" height="931" />
+                <span class="especie__reverso">
+                  <svg class="especie__nombre" viewBox="0 0 100 100" aria-hidden="true">
+                    <path id="arco-trompudo" d="M 8 50 A 42 42 0 0 1 92 50" fill="none" />
+                    <text><textPath href="#arco-trompudo" startOffset="75%" text-anchor="middle">Trompudo</textPath></text>
+                  </svg>
+                  <span class="solo-lectores" id="nombre-trompudo">Trompudo</span>
+                  <span id="datos-trompudo"><i>Choeronycteris mexicana</i><br />Consume néctar y polen; ayuda a polinizar. CDMX: Jardín Botánico UNAM, Chapultepec, Sierra de Guadalupe y Sierra de Santa Catarina.</span>
+                </span>
+              </span>
+            </button>
+          </article>
+          <article class="especie">
+            <button class="especie__boton" type="button" aria-labelledby="nombre-raton" aria-describedby="datos-raton" aria-pressed="false">
+              <span class="especie__caras">
+                <img class="especie__frente" src="img/figma/raton.jpg" alt="" width="931" height="931" />
+                <span class="especie__reverso">
+                  <svg class="especie__nombre" viewBox="0 0 100 100" aria-hidden="true">
+                    <path id="arco-raton" d="M 8 50 A 42 42 0 0 1 92 50" fill="none" />
+                    <text><textPath href="#arco-raton" startOffset="75%" text-anchor="middle">Ratón de las cuevas</textPath></text>
+                  </svg>
+                  <span class="solo-lectores" id="nombre-raton">Ratón de las cuevas</span>
+                  <span id="datos-raton"><i>Myotis velifer</i><br />Come insectos y forma colonias en cuevas y edificios. CDMX: Hueso Periférico, Coapa, y CICS-IPN Milpa Alta.</span>
+                </span>
+              </span>
+            </button>
+          </article>
+          <article class="especie">
+            <button class="especie__boton" type="button" aria-labelledby="nombre-canoso" aria-describedby="datos-canoso" aria-pressed="false">
+              <span class="especie__caras">
+                <img class="especie__frente" src="img/figma/canoso.jpg" alt="" width="931" height="931" />
+                <span class="especie__reverso">
+                  <svg class="especie__nombre" viewBox="0 0 100 100" aria-hidden="true">
+                    <path id="arco-canoso" d="M 8 50 A 42 42 0 0 1 92 50" fill="none" />
+                    <text><textPath href="#arco-canoso" startOffset="75%" text-anchor="middle">Canoso de cola peluda</textPath></text>
+                  </svg>
+                  <span class="solo-lectores" id="nombre-canoso">Canoso de cola peluda</span>
+                  <span id="datos-canoso"><i>Lasiurus cinereus</i><br />Insectívoro, solitario y de pelaje con puntas blancas. CDMX: La Quinta y CICS-IPN, en Milpa Alta.</span>
+                </span>
+              </span>
+            </button>
+          </article>
+          <article class="especie">
+            <button class="especie__boton" type="button" aria-labelledby="nombre-cola-libre" aria-describedby="datos-cola-libre" aria-pressed="false">
+              <span class="especie__caras">
+                <img class="especie__frente" src="img/figma/cola-libre.jpg" alt="" width="931" height="931" />
+                <span class="especie__reverso">
+                  <svg class="especie__nombre" viewBox="0 0 100 100" aria-hidden="true">
+                    <path id="arco-cola-libre" d="M 8 50 A 42 42 0 0 1 92 50" fill="none" />
+                    <text><textPath href="#arco-cola-libre" startOffset="75%" text-anchor="middle">Cola libre</textPath></text>
+                  </svg>
+                  <span class="solo-lectores" id="nombre-cola-libre">Cola libre</span>
+                  <span id="datos-cola-libre"><i>Tadarida brasiliensis</i><br />Come insectos y forma colonias en edificios. CDMX: Hueso Periférico, Coapa; San Pedro Atocpan y CICS-IPN Milpa Alta.</span>
+                </span>
+              </span>
+            </button>
+          </article>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="care section-shell" id="cuidados" aria-labelledby="care-title">
-        <div class="section-heading">
-          <p class="section-index">Convivencia responsable</p>
-          <h2 id="care-title">Cuidar también es observar a distancia.</h2>
-        </div>
-
-        <div class="care-list">
-          <article class="care-item">
-            <figure class="care-item__media">
-              <img src="img/care/care-placeholder.svg" alt="Imagen provisional sobre observación responsable" />
-            </figure>
-            <div class="care-item__copy">
-              <p class="care-item__label">Cuidado</p>
-              <h3>No tocar ni alimentar</h3>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sustituye este texto con orientación revisada por una persona experta.</p>
-            </div>
-          </article>
-
-          <article class="care-item care-item--reverse">
-            <figure class="care-item__media">
-              <img src="img/care/care-placeholder.svg" alt="Imagen provisional sobre protección de refugios" />
-            </figure>
-            <div class="care-item__copy">
-              <p class="care-item__label">Hábitat</p>
-              <h3>Respetar sus refugios</h3>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas vitae velit at nibh aliquet tempor.</p>
-            </div>
-          </article>
-
-          <article class="care-item">
-            <figure class="care-item__media">
-              <img src="img/care/care-placeholder.svg" alt="Imagen provisional sobre iluminación nocturna" />
-            </figure>
-            <div class="care-item__copy">
-              <p class="care-item__label">Entorno</p>
-              <h3>Reducir la luz innecesaria</h3>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer viverra justo vitae luctus aliquet.</p>
-            </div>
-          </article>
-
-          <article class="care-item care-item--reverse">
-            <figure class="care-item__media">
-              <img src="img/care/care-placeholder.svg" alt="Imagen provisional sobre registro de avistamientos" />
-            </figure>
-            <div class="care-item__copy">
-              <p class="care-item__label">Registro</p>
-              <h3>Documentar sin poner en riesgo</h3>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Agrega aquí el protocolo de geolocalización del proyecto.</p>
-            </div>
-          </article>
+      <section class="mapa" aria-label="Mapa de especies de murciélagos en la Ciudad de México">
+        <div class="mapa__escena">
+          <img class="onda onda--mapa" src="img/Recurso%201.svg" alt="" aria-hidden="true" />
+          <figure class="mapa__figura">
+            <img src="img/figma/mapa.png" width="1200" height="1604" alt="Mapa de las alcaldías de la Ciudad de México" />
+            <img class="mapa__marcador" style="--x:18.1%;--y:49.7%;--ancho:24.4%" src="img/figma/mapa-1.jpg" alt="Canoso de cola peluda" />
+            <img class="mapa__marcador" style="--x:43.9%;--y:56.3%;--ancho:21.8%" src="img/figma/mapa-2.jpg" alt="Cola libre" />
+            <img class="mapa__marcador" style="--x:21%;--y:73.5%;--ancho:23.9%" src="img/figma/mapa-3.jpg" alt="Frugívoro gigante" />
+            <img class="mapa__marcador" style="--x:65.6%;--y:75.4%;--ancho:18.3%" src="img/figma/mapa-4.jpg" alt="Ratón de las cuevas" />
+            <img class="mapa__marcador" style="--x:44.7%;--y:85.1%;--ancho:20.1%" src="img/figma/mapa-5.jpg" alt="Trompudo" />
+          </figure>
         </div>
       </section>
 
-      <section class="people section-shell" id="personas" aria-labelledby="people-title">
-        <div class="section-heading section-heading--split">
-          <p class="section-index">Personas cuidadoras</p>
-          <h2 id="people-title">Quienes escuchan la noche.</h2>
-          <p>Perfiles provisionales. No representan testimonios reales.</p>
-        </div>
+      <section class="cuidados" id="cuidados" aria-labelledby="titulo-cuidados">
+        <img class="onda onda--cuidados" src="img/Recurso%201.svg" alt="" aria-hidden="true" />
+        <header class="intertitulo intertitulo--cuidados"><h2 id="titulo-cuidados"><span>TIPS</span> ¿Cómo cuidarlos?</h2></header>
+        <article class="consejo consejo--linterna">
+          <p>Deja zonas oscuras por la noche. Apaga las luces exteriores que no necesites. Si necesitas un foco, procura que sea tenue y apunte al piso, lejos de árboles y entradas de refugios.</p>
+          <img src="img/700-000001_01__63337.webp" alt="" loading="lazy" />
+        </article>
+        <article class="consejo consejo--equipo">
+          <p>Si vas a hacer una reparación o una poda ahí, pide primero orientación a personal especializado en fauna silvestre. Aunque veas salir a los adultos al anochecer, puede haber crías que aún no vuelan.</p>
+          <img src="img/iconos-productos_Mesa-de-trabajo-1.png" alt="" loading="lazy" />
+        </article>
+        <article class="consejo consejo--rociador">
+          <p>Cuida las áreas verdes y reduce el uso de insecticidas. Si tienes balcón, patio o jardín, cultiva plantas nativas de la zona y evita fumigar por rutina. Así ayudas a mantener los insectos de los que se alimentan muchos murciélagos.</p>
+          <img src="img/Sin-titulo-1_0000s_0017_Capa-1-copia.png" alt="" loading="lazy" />
+        </article>
+        <article class="consejo consejo--humo">
+          <p>Respeta sus refugios. Si los ves salir repetidamente de una grieta, un techo o un hueco en un árbol, evita iluminar la entrada, usar humo, tapar el hueco o usar cualqueir producto químico para ahuyentarlos.</p>
+          <img src="img/smoke-concept-design-free-png.webp" alt="" loading="lazy" />
+        </article>
+      </section>
 
-        <div class="people-list">
-          <article class="person-card">
-            <figure>
-              <img src="img/people/person-placeholder.svg" alt="Retrato provisional de una persona cuidadora" />
-            </figure>
-            <div class="person-card__copy">
-              <p class="person-card__role">Perfil de muestra · Conservación</p>
-              <h3>Nombre pendiente</h3>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aquí puede ir una entrevista breve o descripción de su trabajo.</p>
+      <section class="personas" id="personas" aria-labelledby="titulo-personas">
+        <img class="onda onda--personas" src="img/Recurso%201.svg" alt="" aria-hidden="true" />
+        <header class="intertitulo intertitulo--personas">
+          <h2 id="titulo-personas">¿Quieres saber más?</h2>
+          <p>Estos son unos de los principales defensores de los murciélagos en CDMX</p>
+        </header>
+        <article class="perfil">
+          <div class="perfil__escena">
+            <h3>Rodrigo Medellín</h3>
+            <div class="perfil__imagen">
+              <img src="img/medellin%2001.jpg" alt="Rodrigo Medellín" width="800" height="1200" loading="lazy" />
+              <div class="perfil__texto"><p>Conocido como el «Batman de México», es un biólogo, ecólogo y conservacionista mexicano, investigador titular del Instituto de Ecología de la UNAM y uno de los principales especialistas en murciélagos de América Latina.</p></div>
             </div>
-          </article>
-
-          <article class="person-card person-card--reverse">
-            <figure>
-              <img src="img/people/person-placeholder.svg" alt="Retrato provisional de una persona investigadora" />
-            </figure>
-            <div class="person-card__copy">
-              <p class="person-card__role">Perfil de muestra · Investigación</p>
-              <h3>Nombre pendiente</h3>
-              <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sustituye este contenido con información y permisos reales.</p>
+          </div>
+        </article>
+        <article class="perfil">
+          <div class="perfil__escena">
+            <h3>Guardianes Alados</h3>
+            <div class="perfil__imagen">
+              <img class="perfil__retrato--guardianes" src="img/IMG_2155-2048x1203.jpg" alt="Guardianes Alados" width="2048" height="1203" loading="lazy" />
+              <div class="perfil__texto"><p>Es un proyecto de dos años integrado por la socióloga Pamela Martínez y las biólogas Ameyalli Marín y Liliana Rosas. Se encarga de cuidar a los murciélagos que habitan en grietas de los edificios de la Unidad Habitacional Hueso-Periférico, en la alcaldía Tlalpan.</p></div>
             </div>
-          </article>
-        </div>
+          </div>
+        </article>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="site-footer__top section-shell">
-        <p class="eyebrow">Fin del recorrido</p>
-        <button class="back-to-top" id="back-to-top" type="button">
-          Volver arriba
-        </button>
-      </div>
-      <div class="site-footer__bottom section-shell">
-        <p>Bats — Proyecto estudiantil de geolocalización</p>
-        <p>Centro · Escuela</p>
-        <p>2027</p>
-      </div>
+    <footer>
+      <nav class="redes" aria-label="Redes sociales">
+        <img src="img/figma/instagram.png" width="98" height="98" alt="Instagram" />
+        <a href="#inicio">BATS</a>
+        <a href="https://www.instagram.com/batmanmedellin/">Rodrigo Medellín</a>
+        <a href="https://www.instagram.com/guardianes_alados/">Guardianes Alados</a>
+      </nav>
+      <a class="volver" id="volver" href="#inicio">Volver arriba</a>
     </footer>
-
-    <noscript>
-      <p class="noscript-message">Activa JavaScript para experimentar el scroll y el fondo audiovisual.</p>
-    </noscript>
-
-    <!-- Librerías fijadas a versiones concretas para que el starter sea reproducible. -->
-    <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
-    <script src="js/scroll.js"></script>
-    <script src="js/audio-visualizer.js"></script>
-    <script src="js/main.js"></script>
   </body>
 </html>
