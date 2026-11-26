@@ -6,7 +6,9 @@ El navegador solamente permite iniciar sonido después de una acción de la pers
 
 Formatos recomendados para web: `.mp3`, `.ogg` o `.wav` optimizado. Conserva también los créditos y permisos de uso de cada pista.
 
-## Grabación en uso
+El reproductor recorre las cinco especies y vuelve al canoso al terminar. Cada pista tiene un análisis independiente para el visualizador, calculado a partir de su propio ruido de fondo.
+
+## Grabación inicial
 
 - `canoso-ecolocalizacion-usgs.mp3` — grabación original de ecolocalización del murciélago canoso de cola peluda (*Lasiurus cinereus*), publicada por el Servicio Geológico de Estados Unidos (USGS). Dominio público. [Ficha y grabación original](https://www.usgs.gov/media/audio/hoary-bat-lasiurus-cinereus-echo-call)
 - `canoso-ecolocalizacion-bucle.flac` — versión para el reproductor y la forma de onda. Se recortó el silencio de los extremos y se aplicó un cruce de 18 ms en la unión. Duración de 15.95 segundos.

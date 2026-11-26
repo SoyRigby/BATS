@@ -13,30 +13,15 @@
   const intervalo = 1000 / 30;
   const periodo = 8.8;
   const pulsos = [[0, .047, .95], [1.45, .028, .48], [3.3, .046, .77], [5.75, .034, .64]];
-  const estilos = {
-    grano: { base: .73, capas: 5, amplitud: .70, retorno: .33 }
-  };
+  const estiloPortada = { base: .73, capas: 10, amplitud: .70, retorno: .33, nucleo: .044, contornoInterior: .10 };
 
   let cuadro = 0;
   let ultimoDibujo = -Infinity;
   let animacionActiva = !reducirMovimiento.matches;
   let eleccionManual = false;
 
-  // El grano se genera una vez y se reutiliza como máscara de los trazos.
-  const grano = document.createElement("canvas");
-  grano.width = grano.height = 192;
-  const ctxGrano = grano.getContext("2d");
-  if (!ctxGrano) return;
-  const pixeles = ctxGrano.createImageData(grano.width, grano.height);
-  let semilla = 1907;
-  for (let i = 3; i < pixeles.data.length; i += 4) {
-    semilla = (Math.imul(1664525, semilla) + 1013904223) >>> 0;
-    pixeles.data[i] = (semilla >>> 24) < 125 ? semilla >>> 16 & 255 : 0;
-  }
-  ctxGrano.putImageData(pixeles, 0, 0);
-
   function prepararPulso(anchura, fuerza) {
-    const estilo = estilos.grano;
+    const estilo = estiloPortada;
     const radio = anchura;
     const muestras = 144;
     const posiciones = new Float32Array(muestras + 1);
@@ -50,9 +35,10 @@
         : fuerza * Math.exp(-distancia * distancia) * (.35 + .65 * oscilacion);
     }
 
-    return Array.from({ length: estilo.capas }, (_, capa) => {
-      const profundidad = capa / (estilo.capas - 1);
-      const alcance = .99 - profundidad * .27;
+    return Array.from({ length: estilo.capas + 1 }, (_, indice) => {
+      const profundidad = (indice - 1) / (estilo.capas - 1);
+      const alcance = indice === 0 ? .032
+        : estilo.contornoInterior + (1 - estilo.contornoInterior) * profundidad;
       const trazado = new Path2D();
       trazado.moveTo(0, 0);
       for (let i = 1; i <= muestras; i += 1) {
@@ -73,94 +59,131 @@
     capas: prepararPulso(anchura, fuerza)
   }));
 
-  function trazarSenal({ picos, paso, tiempo, duracion }, retorno) {
+  function trazarSenal({ picos, paso, tiempo }, retorno) {
     const ventana = 2.8;
     const trazado = new Path2D();
+    const nucleo = new Path2D();
     const muestras = Math.ceil(ventana / paso);
     const punto = Math.floor(tiempo / paso);
     const resto = tiempo - punto * paso;
     const avance = (i) => (resto + i * paso) / (2 * ventana);
-    const amplitud = (i) => {
-      const instante = ((tiempo - resto - i * paso) % duracion + duracion) % duracion;
-      return picos[Math.min(picos.length - 1, Math.round(instante / paso))];
-    };
+    const amplitud = (i) => picos[Math.min(picos.length - 1, punto - i)] ?? 0;
 
     trazado.moveTo(0, amplitud(0));
-    for (let i = 0; i <= muestras; i += 1) trazado.lineTo(avance(i), amplitud(i));
-    for (let i = muestras; i >= 0; i -= 1) trazado.lineTo(avance(i), -amplitud(i) * retorno);
-    trazado.lineTo(0, -amplitud(0) * retorno);
-    trazado.closePath();
-    return trazado;
+    nucleo.moveTo(0, amplitud(0));
+    for (let i = 0; i <= muestras; i += 1) {
+      const x = avance(i);
+      const y = amplitud(i);
+      trazado.lineTo(x, y);
+      nucleo.lineTo(x, y);
+    }
+    trazado.moveTo(0, -amplitud(0) * retorno);
+    for (let i = 0; i <= muestras; i += 1) trazado.lineTo(avance(i), -amplitud(i) * retorno);
+    for (let i = muestras; i >= 0; i -= 1) nucleo.lineTo(avance(i), -amplitud(i) * retorno);
+    nucleo.lineTo(0, -amplitud(0) * retorno);
+    nucleo.closePath();
+    return { trazado, nucleo };
   }
 
-  function trazarLateral({ espectro, tiempo }) {
+  function ruidoSuave(posicion, semilla) {
+    const celda = Math.floor(posicion);
+    const fraccion = posicion - celda;
+    const mezcla = fraccion * fraccion * (3 - 2 * fraccion);
+    const valor = (indice) => {
+      let hash = Math.imul(indice ^ semilla, 0x45d9f3b);
+      hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+      return ((hash ^ (hash >>> 16)) >>> 0) / 0xffffffff;
+    };
+    return valor(celda) * (1 - mezcla) + valor(celda + 1) * mezcla;
+  }
+
+  function trazarLateral({ espectro, tiempo }, tiempoVisual) {
     const { bandas, ataques, intervalo } = espectro;
     const cuadro = tiempo / intervalo;
     const indice = Math.floor(cuadro);
     const fraccion = cuadro - indice;
     const interpolar = (banda) => {
-      const actual = banda[indice % banda.length];
-      const siguiente = banda[(indice + 1) % banda.length];
+      const actual = banda[Math.min(indice, banda.length - 1)];
+      const siguiente = banda[Math.min(indice + 1, banda.length - 1)];
       return actual + (siguiente - actual) * fraccion;
     };
     const niveles = bandas.map(interpolar);
     const impulso = interpolar(ataques);
     const desplazamiento = .54 * window.scrollY / window.innerHeight;
-    const trazado = new Path2D();
-    trazado.moveTo(0, 0);
-    for (let i = 0; i <= 160; i += 1) {
+    const puntos = [];
+    for (let i = -6; i <= 166; i += 1) {
       const y = i / 160;
       const posicion = y + desplazamiento;
-      // El desplazamiento mueve la geometría; la energía solo la empuja hacia dentro.
+      // Las ondulaciones atraviesan el perfil sin trasladar su forma base.
+      const fase = 13 * posicion - 1.9 * tiempoVisual;
+      const faseSecundaria = 23 * posicion + 1.2 * tiempoVisual;
+      const ondulacion = .62 * Math.sin(fase) + .27 * Math.sin(faseSecundaria);
       const deformacion = impulso * .95 * Math.sin(9 * posicion);
-      const cresta = (.5 + .5 * Math.sin(14 * posicion + .65 * Math.sin(5 * posicion) + deformacion)) ** 2;
-      const detalle = (.5 + .5 * Math.sin(38 * posicion + 1.2 * Math.sin(8 * posicion) - deformacion)) ** 2;
+      const variacion = 2.3 * (ruidoSuave(5 * posicion, 1907) - .5);
+      const cresta = (.5 + .5 * Math.sin(14 * posicion + variacion + deformacion + ondulacion)) ** 2;
+      const detalle = (.5 + .5 * Math.sin(38 * posicion + 1.8 * (ruidoSuave(13 * posicion, 3191) - .5) - deformacion + .6 * ondulacion)) ** 2;
       const banda = (.5 + .5 * Math.sin(8 * posicion)) * (niveles.length - 1);
       const inferior = Math.floor(banda);
       const mezcla = banda - inferior;
       const energia = niveles[inferior] * (1 - mezcla) + niveles[Math.min(inferior + 1, niveles.length - 1)] * mezcla;
-      const fondo = .045 + .105 * cresta + .04 * detalle + energia * (.12 + .23 * cresta);
+      const piso = .045;
+      const relieve = .105 * cresta + .04 * detalle;
+      const base = piso + relieve;
+      const refuerzo = (2 * piso + .5 * relieve) * (1 - impulso);
+      const fondo = base + refuerzo + energia * (.12 + .23 * cresta);
       const empuje = impulso * (.12 + .37 * cresta + .18 * detalle + .13 * energia);
       const alcance = Math.min(1.1, fondo + empuje);
-      trazado.lineTo(alcance, y);
+      puntos.push({ y, alcance, fase, faseSecundaria });
     }
-    trazado.lineTo(0, 1);
-    trazado.closePath();
-    return trazado;
+    return puntos;
   }
 
-  function dibujarLateral(ctx, ancho, alto, trazado) {
+  function dibujarLateral(ctx, ancho, alto, puntos) {
     ctx.fillStyle = ctx.strokeStyle = "#95c7bb";
+    ctx.lineWidth = Math.max(.85, ancho * .00145);
     for (let i = 0; i < 24; i += 1) {
       const profundidad = i / 23;
-      ctx.setTransform(ancho * (.07 + profundidad * .72), 0, 0, alto, 0, 0);
-      ctx.globalAlpha = .27 + .45 * profundidad;
-      if (i === 0) ctx.fill(trazado);
-      else {
-        ctx.lineWidth = .002;
-        ctx.stroke(trazado);
+      const amplitud = ancho * (.07 + profundidad * .72);
+      ctx.beginPath();
+      ctx.moveTo(0, -alto * .06);
+      for (const { y, alcance, fase, faseSecundaria } of puntos) {
+        // La flexión aumenta y se retrasa hacia el extremo libre de cada onda.
+        const flexion = profundidad * (
+          .015 * Math.sin(fase - 2.7 * profundidad) +
+          .005 * Math.sin(faseSecundaria + 1.4 * profundidad)
+        );
+        ctx.lineTo(alcance * amplitud, (y + flexion) * alto);
       }
+      ctx.lineTo(0, alto * 1.06);
+      ctx.closePath();
+      ctx.globalAlpha = .27 + .45 * profundidad;
+      if (i === 0) ctx.fill();
+      else ctx.stroke();
     }
-    ctx.resetTransform();
     ctx.globalAlpha = 1;
   }
 
   function dibujarSenal(ctx, ancho, alto, direccion, senal) {
-    const estilo = estilos.grano;
+    const estilo = estiloPortada;
+    ctx.setTransform(direccion * ancho, 0, 0, -alto * estilo.amplitud * estilo.nucleo, ancho * .5, alto * estilo.base);
+    ctx.globalAlpha = .57;
+    ctx.fill(senal.nucleo);
     for (let i = 0; i < estilo.capas; i += 1) {
       const profundidad = i / (estilo.capas - 1);
-      const fuerza = estilo.amplitud * (1 - .25 * profundidad);
+      const fuerza = estilo.amplitud * (estilo.contornoInterior + (1 - estilo.contornoInterior) * profundidad);
       ctx.setTransform(direccion * ancho, 0, 0, -alto * fuerza, ancho * .5, alto * estilo.base);
-      ctx.globalAlpha = .24 - .09 * profundidad;
-      ctx.fill(senal);
+      ctx.globalAlpha = .62;
+      ctx.lineWidth = .00165 / (.45 + .55 * fuerza);
+      ctx.stroke(senal.trazado);
     }
   }
 
-  function dibujarOnda(ctx, ancho, alto, tiempo, luz, mascara, senal) {
-    const base = estilos.grano.base;
-    ctx.fillStyle = luz;
-    ctx.globalAlpha = .28;
-    ctx.fillRect(0, base * alto - 1, ancho, 2);
+  function dibujarOnda(ctx, ancho, alto, tiempo, senal) {
+    const base = estiloPortada.base;
+    ctx.fillStyle = ctx.strokeStyle = "#95c7bb";
+    ctx.lineWidth = .00165;
+    ctx.globalAlpha = .57;
+    ctx.fillRect(0, base * alto - .5, ancho, 1);
 
     for (const direccion of [-1, 1]) {
       ctx.save();
@@ -181,21 +204,20 @@
         if (recorrido + longitud <= 0 || recorrido >= .515) continue;
         const posicion = .5 + direccion * recorrido;
         capas.forEach((trazado, capa) => {
-          const eco = posicion - direccion * capa * .0025;
+          const eco = posicion - direccion * Math.max(0, capa - 1) * .0025;
           ctx.setTransform(direccion * ancho, 0, 0, alto, ancho * eco, alto * base);
-          const profundidad = capa / (capas.length - 1);
-          ctx.globalAlpha = .23 - profundidad * .08;
-          ctx.fill(trazado);
+          if (capa === 0) {
+            ctx.globalAlpha = .57;
+            ctx.fill(trazado);
+            return;
+          }
+          ctx.globalAlpha = .62;
+          ctx.stroke(trazado);
         });
       }
       ctx.restore();
     }
 
-    ctx.globalAlpha = .71;
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.fillStyle = mascara;
-    ctx.fillRect(0, 0, ancho, alto);
-    ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
   }
 
@@ -210,18 +232,13 @@
       const escala = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(900000 / (ancho * alto)));
       canvas.width = Math.max(1, Math.round(ancho * escala));
       canvas.height = Math.max(1, Math.round(alto * escala));
-      if (tipo === "grano") {
-        superficie.luz = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        superficie.luz.addColorStop(0, "#95c7bb");
-        superficie.luz.addColorStop(.72, "#95c7bb");
-        superficie.luz.addColorStop(1, "rgba(149, 199, 187, .24)");
-      }
+
     }
 
     const { width: ancho, height: alto } = canvas;
     ctx.clearRect(0, 0, ancho, alto);
     if (tipo === "contornos") dibujarLateral(ctx, ancho, alto, senal);
-    else dibujarOnda(ctx, ancho, alto, tiempo, superficie.luz, superficie.mascara, senal);
+    else dibujarOnda(ctx, ancho, alto, tiempo, senal);
     nodo.classList.add("dibujada");
   }
 
@@ -257,8 +274,8 @@
         const tipo = superficie.tipo;
         if (datos && !senales[tipo]) {
           senales[tipo] = tipo === "contornos" && datos.espectro
-            ? trazarLateral(datos)
-            : tipo === "grano" ? trazarSenal(datos, estilos.grano.retorno) : null;
+            ? trazarLateral(datos, ahora / 1000)
+            : tipo === "portada" ? trazarSenal(datos, estiloPortada.retorno) : null;
         }
         dibujar(superficie, ahora / 1000, senales[tipo]);
       }
@@ -293,7 +310,7 @@
     const tipo = nodo.dataset.onda;
     const capa = nodo.closest("[data-fondo]");
     nodo.append(canvas);
-    superficies.set(nodo, { nodo, canvas, ctx, tipo, capa, mascara: ctx.createPattern(grano, "repeat"), redimensionar: true });
+    superficies.set(nodo, { nodo, canvas, ctx, tipo, capa, redimensionar: true });
     interseccion.observe(nodo);
     tamanio.observe(nodo);
   });

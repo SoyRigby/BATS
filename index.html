@@ -16,7 +16,7 @@
   </head>
   <body>
     <dialog class="acceso" id="acceso" aria-labelledby="titulo-acceso">
-      <div class="onda onda--pantalla" data-onda="grano" aria-hidden="true"></div>
+      <div class="onda onda--pantalla" data-onda="portada" aria-hidden="true"></div>
       <div class="acceso__contenido">
         <h2 id="titulo-acceso"><img src="img/figma/portada.svg" alt="BATS — Bio Acoustic Tracking System" width="1024" height="370" /></h2>
         <p>Explora el mundo sonoro de los murciélagos de la Ciudad de México.</p>
@@ -27,7 +27,7 @@
       </div>
     </dialog>
 
-    <audio id="grabacion" src="audio/tracks/canoso-ecolocalizacion-bucle.flac" loop muted preload="auto"></audio>
+    <audio id="grabacion" src="audio/tracks/canoso-ecolocalizacion-bucle.flac" muted preload="auto"></audio>
     <aside class="reproductor" id="reproductor" aria-label="Reproductor de audio" hidden>
       <button class="sonido" id="sonido" type="button" aria-label="Activar sonido" title="Activar sonido" data-silenciado="true">
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -37,9 +37,10 @@
         </svg>
       </button>
       <div class="reproductor__informacion">
+        <img class="reproductor__avatar" src="img/figma/canoso.jpg" alt="" width="36" height="36" />
         <div>
           <p class="reproductor__titulo">Canoso de cola peluda</p>
-          <p class="reproductor__detalle">Ecolocalización · <a href="https://www.usgs.gov/media/audio/hoary-bat-lasiurus-cinereus-echo-call">USGS</a></p>
+          <p class="reproductor__detalle"><span>Ecolocalización</span> · <a href="https://www.usgs.gov/media/audio/hoary-bat-lasiurus-cinereus-echo-call">USGS</a></p>
           <p id="aviso-sonido" role="status" hidden>No se pudo reproducir el audio.</p>
         </div>
         <button class="visualizacion" id="visualizacion" type="button" aria-label="Animación de ondas" aria-pressed="false" title="Activar animación de ondas">
@@ -49,12 +50,17 @@
           </svg>
         </button>
       </div>
+      <div class="reproductor__cambio" aria-hidden="true">
+        <img class="reproductor__avatar" alt="" width="36" height="36" />
+        <p class="reproductor__titulo"></p>
+      </div>
+      <p class="solo-lectores" id="pista-actual" role="status"></p>
     </aside>
 
     <main id="contenido">
       <div class="fondos" aria-hidden="true">
         <div class="fondos__capa activa" data-fondo="inicio">
-          <div class="onda onda--pantalla" data-onda="grano"></div>
+          <div class="onda onda--pantalla" data-onda="portada"></div>
         </div>
         <div class="fondos__capa fondos__capa--izquierda" data-fondo="introduccion">
           <div class="onda onda--lateral" data-onda="contornos"></div>
