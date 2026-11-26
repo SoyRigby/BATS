@@ -3,7 +3,7 @@
 
   const acceso = document.querySelector("#acceso");
   const tituloAcceso = acceso.querySelector("#titulo-acceso img");
-  const controlesAcceso = acceso.querySelectorAll("p, .acceso__opciones");
+  const controlesAcceso = acceso.querySelectorAll(".acceso__contenido > p, .acceso__opciones");
   const portada = document.querySelector("#inicio h1");
   const tituloPortada = portada.querySelector("img");
   const flechaPortada = document.querySelector(".portada__flecha");
@@ -44,13 +44,14 @@
       await animacion.finished.catch(() => {});
     }
 
+    acceso.after(reproductor);
     acceso.close();
-    reproductor.hidden = false;
+    actualizarControlesPortada();
     portada.focus({ preventScroll: true });
     if (!movimientoReducido.matches) {
-      [reproductor, flechaPortada.querySelector("svg")].forEach((control) => {
-        control.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: "ease-out" });
-      });
+      flechaPortada.querySelector("svg").animate(
+        [{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: "ease-out" }
+      );
     }
   }
 
@@ -77,11 +78,13 @@
   function actualizarControlesPortada() {
     const desplazado = window.scrollY > 0;
     flechaPortada.classList.toggle("oculta", desplazado);
-    reproductor.classList.toggle("compacto", desplazado);
+    reproductor.classList.toggle("compacto", desplazado && !acceso.open);
   }
 
   window.addEventListener("scroll", actualizarControlesPortada, { passive: true });
   actualizarControlesPortada();
 
   acceso.showModal();
+  actualizarControlesPortada();
+  window.BatsAudio.previsualizar();
 })();

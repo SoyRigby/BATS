@@ -15,6 +15,34 @@
   let posicionAnterior = window.scrollY;
   let puntero = null;
   let tarjetaBajoPuntero = null;
+  let especieActiva = null;
+
+  function actualizarEspecie() {
+    const marco = escena.getBoundingClientRect();
+    const centroVertical = window.innerHeight / 2;
+    let siguiente = null;
+    if (marco.top <= centroVertical && marco.bottom > centroVertical) {
+      const izquierda = Math.max(0, marco.left);
+      const derecha = Math.min(window.innerWidth, marco.right);
+      const centroHorizontal = (izquierda + derecha) / 2;
+      let menorDistancia = Infinity;
+      for (const tarjeta of tarjetas) {
+        const rect = tarjeta.getBoundingClientRect();
+        if (rect.right <= izquierda || rect.left >= derecha || rect.bottom <= 0 || rect.top >= window.innerHeight) continue;
+        // Un margen pequeño evita alternar de pista justo en el punto medio.
+        const margen = tarjeta === especieActiva ? 12 : 0;
+        const distancia = Math.abs((rect.left + rect.right) / 2 - centroHorizontal) - margen;
+        if (distancia < menorDistancia) {
+          menorDistancia = distancia;
+          siguiente = tarjeta;
+        }
+      }
+    }
+    if (siguiente === especieActiva) return;
+    especieActiva = siguiente;
+    const especie = siguiente?.getAttribute("aria-labelledby").replace("nombre-", "") ?? null;
+    window.BatsAudio.enfocar(especie);
+  }
 
   function limitar(valor) {
     return Math.max(0, Math.min(1, valor));
@@ -41,12 +69,14 @@
     cuadro = 0;
     window.BatsOndas?.actualizarFondos();
     if (movimientoReducido.matches) {
+      actualizarEspecie();
       actualizarPuntero();
       return;
     }
 
     const progreso = avance(carrusel);
     pista.style.transform = `translate3d(${-progreso * recorrido}px, 0, 0)`;
+    actualizarEspecie();
     actualizarPuntero();
 
     const posicion = carrusel.getBoundingClientRect().top;

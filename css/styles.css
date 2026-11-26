@@ -87,19 +87,19 @@ html:has(.acceso[open]) { overflow: hidden; }
   gap: 2rem;
   text-align: center;
 }
-.acceso p {
+.acceso__contenido > p {
   background: rgb(26 26 26 / .43);
   backdrop-filter: blur(14px);
   padding: .45rem .8rem;
 }
 .acceso__opciones { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
-.acceso button, .sonido, .visualizacion, .volver {
+.acceso__opciones button, .sonido, .visualizacion, .volver {
   padding: .7rem 1.2rem;
   border: 1px solid var(--menta);
   background: var(--noche);
 }
 .acceso #entrar { background: var(--menta); color: var(--noche); }
-.acceso button:hover, .sonido:hover, .visualizacion:hover, .volver:hover { background: var(--papel); color: var(--noche); }
+.acceso__opciones button:hover, .sonido:hover, .visualizacion:hover, .volver:hover { background: var(--papel); color: var(--noche); }
 .reproductor {
   position: fixed;
   z-index: 5;
@@ -122,18 +122,37 @@ html:has(.acceso[open]) { overflow: hidden; }
   overflow: hidden;
   max-width: min(19rem, calc(100vw - 6rem));
   padding-inline: .55rem .6rem;
-  transition: max-width .25s ease, padding .25s ease, opacity .2s ease, visibility 0s;
 }
-.reproductor.compacto:not(:hover, :has(:focus-visible)) .reproductor__informacion {
-  max-width: 0;
-  padding-inline: 0;
+.reproductor.compacto .reproductor__informacion {
+  position: absolute;
+  top: -1px;
+  right: 100%;
+  width: max-content;
+  min-height: 2.25rem;
+  padding-block: .35rem;
+  border: 1px solid rgb(149 199 187 / .4);
+  background: var(--noche);
   opacity: 0;
   visibility: hidden;
-  transition-delay: 0s, 0s, 0s, .25s;
+  pointer-events: none;
+}
+.reproductor.compacto:is(:hover, :has(:focus-visible)) .reproductor__informacion {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .18s ease;
 }
 .reproductor__titulo { font-weight: 700; }
-.reproductor__detalle { color: var(--menta); }
-.reproductor__titulo, .reproductor__detalle { white-space: nowrap; }
+.reproductor__detalle {
+  color: var(--menta);
+  font-size: .9em;
+}
+.reproductor__titulo, .reproductor__detalle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .reproductor__detalle a { text-decoration: underline; }
 .reproductor__avatar {
   flex: 0 0 2.25rem;
@@ -147,6 +166,8 @@ html:has(.acceso[open]) { overflow: hidden; }
   position: absolute;
   top: -1px;
   right: calc(100% + .4rem);
+  box-sizing: border-box;
+  max-width: calc(100vw - 6rem);
   align-items: center;
   gap: .55rem;
   padding: .35rem .6rem;
@@ -156,8 +177,10 @@ html:has(.acceso[open]) { overflow: hidden; }
   pointer-events: none;
 }
 .reproductor.compacto:not(:hover, :has(:focus-visible)) .reproductor__cambio { display: flex; }
+@media (prefers-reduced-motion: reduce) {
+  .reproductor.compacto .reproductor__informacion { transition: none; }
+}
 .reproductor__informacion > div { min-width: 0; }
-.reproductor__detalle { white-space: normal; }
 .sonido, .visualizacion {
   display: grid;
   place-items: center;
@@ -179,7 +202,7 @@ html:has(.acceso[open]) { overflow: hidden; }
   padding: 5rem var(--margen) 8rem;
 }
 .portada h1 { width: min(100%, 80rem, 165svh); }
-.portada img, .acceso img { width: 100%; height: auto; }
+.portada img, .acceso__contenido img { width: 100%; height: auto; }
 .portada__flecha {
   position: absolute;
   bottom: clamp(1.5rem, 8svh, 6rem);

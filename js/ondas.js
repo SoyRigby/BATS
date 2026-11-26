@@ -59,15 +59,17 @@
     capas: prepararPulso(anchura, fuerza)
   }));
 
-  function trazarSenal({ picos, paso, tiempo }, retorno) {
+  function trazarSenal({ amplitudEn, tiempo }, retorno) {
     const ventana = 2.8;
     const trazado = new Path2D();
     const nucleo = new Path2D();
-    const muestras = Math.ceil(ventana / paso);
-    const punto = Math.floor(tiempo / paso);
-    const resto = tiempo - punto * paso;
+    const muestras = 280;
+    const paso = ventana / muestras;
+    const resto = tiempo % paso;
     const avance = (i) => (resto + i * paso) / (2 * ventana);
-    const amplitud = (i) => picos[Math.min(picos.length - 1, punto - i)] ?? 0;
+    const amplitudes = Float32Array.from({ length: muestras + 1 }, (_, i) =>
+      amplitudEn(resto + i * paso));
+    const amplitud = (i) => amplitudes[i];
 
     trazado.moveTo(0, amplitud(0));
     nucleo.moveTo(0, amplitud(0));
@@ -97,18 +99,7 @@
     return valor(celda) * (1 - mezcla) + valor(celda + 1) * mezcla;
   }
 
-  function trazarLateral({ espectro, tiempo }, tiempoVisual) {
-    const { bandas, ataques, intervalo } = espectro;
-    const cuadro = tiempo / intervalo;
-    const indice = Math.floor(cuadro);
-    const fraccion = cuadro - indice;
-    const interpolar = (banda) => {
-      const actual = banda[Math.min(indice, banda.length - 1)];
-      const siguiente = banda[Math.min(indice + 1, banda.length - 1)];
-      return actual + (siguiente - actual) * fraccion;
-    };
-    const niveles = bandas.map(interpolar);
-    const impulso = interpolar(ataques);
+  function trazarLateral({ bandas: niveles, impulso }, tiempoVisual) {
     const desplazamiento = .54 * window.scrollY / window.innerHeight;
     const puntos = [];
     for (let i = -6; i <= 166; i += 1) {
@@ -259,7 +250,8 @@
   }
 
   function puedeDibujar({ capa }) {
-    return acceso.open ? !capa : capa?.classList.contains("activa");
+    if (!capa) return acceso.open;
+    return capa.classList.contains("activa") && (!acceso.open || capa.dataset.fondo === "inicio");
   }
 
   function animar(ahora) {
@@ -273,7 +265,7 @@
         if (!puedeDibujar(superficie)) continue;
         const tipo = superficie.tipo;
         if (datos && !senales[tipo]) {
-          senales[tipo] = tipo === "contornos" && datos.espectro
+          senales[tipo] = tipo === "contornos"
             ? trazarLateral(datos, ahora / 1000)
             : tipo === "portada" ? trazarSenal(datos, estiloPortada.retorno) : null;
         }

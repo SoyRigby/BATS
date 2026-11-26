@@ -6,7 +6,7 @@ El navegador solamente permite iniciar sonido después de una acción de la pers
 
 Formatos recomendados para web: `.mp3`, `.ogg` o `.wav` optimizado. Conserva también los créditos y permisos de uso de cada pista.
 
-El reproductor recorre las cinco especies y vuelve al canoso al terminar. Cada pista tiene un análisis independiente para el visualizador, calculado a partir de su propio ruido de fondo.
+El reproductor recorre las cinco especies y vuelve al canoso al terminar. En el carrusel se repite la pista de la ficha activa y se retoma la lista al salir. El reproductor recorta las zonas de baja energía al inicio y al final de cada muestra, conservando el recorte previo del canoso. Aplica un fundido cruzado al cambiar de pista y calcula el perfil del visualizador a partir del audio que reproduce.
 
 ## Grabación inicial
 
