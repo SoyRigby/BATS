@@ -1,6 +1,6 @@
 @font-face {
   font-family: BATS;
-  src: url("../fuentes/BATS-Regular.otf") format("opentype");
+  src: url("../fuentes/BATS-Regular.otf?v=3") format("opentype");
   font-display: swap;
 }
 
@@ -252,7 +252,6 @@ html:has(.acceso[open]) { overflow: hidden; }
   aspect-ratio: 760 / 2047;
   opacity: var(--onda-opacidad, .72);
   pointer-events: none;
-  background: center / 100% 100% no-repeat url("../img/ondas/contornos.png");
 }
 .onda--pantalla {
   inset: 0;
@@ -260,10 +259,8 @@ html:has(.acceso[open]) { overflow: hidden; }
   height: 100%;
   overflow: clip;
   aspect-ratio: auto;
-  background-image: url("../img/ondas/grano.png");
   --onda-opacidad: .64;
 }
-.onda.dibujada { background-image: none; }
 .onda canvas {
   position: absolute;
   inset: -5% -10%;
@@ -333,7 +330,7 @@ html:has(.acceso[open]) { overflow: hidden; }
   min-height: var(--alto-tarjeta);
   display: grid;
   align-content: center;
-  gap: 1rem;
+  gap: .5rem;
 }
 @media (min-width: 651px) {
   .introduccion__contenido {
@@ -352,6 +349,7 @@ html:has(.acceso[open]) { overflow: hidden; }
   padding-block: clamp(1.15rem, 3vw, 2.5rem);
   font-size: clamp(1rem, 2vw, 1.65rem);
 }
+.introduccion__tarjeta p { padding-block-start: clamp(.575rem, 1.5vw, 1.25rem); }
 .introduccion__tarjeta p::before, .consejo p::before {
   content: "";
   position: absolute;
@@ -471,7 +469,14 @@ html:has(.acceso[open]) { overflow: hidden; }
 .con-desplazamiento .mapa { min-height: 240svh; }
 .con-desplazamiento .mapa__escena { position: sticky; top: 0; }
 .mapa__figura { position: relative; width: min(82vw, 63svh, 38rem); }
-.mapa__figura > img:first-child { width: 100%; height: auto; }
+.mapa__contorno {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 1604;
+  fill: none;
+  stroke: var(--color-contorno-mapa, #95c7bb);
+  stroke-miterlimit: 10;
+}
 .mapa__marcador {
   position: absolute;
   left: var(--x);
@@ -506,6 +511,7 @@ html:has(.acceso[open]) { overflow: hidden; }
 }
 .consejo:is(.consejo--equipo, .consejo--humo) p { grid-column: 2; }
 .consejo img {
+  filter: url("#gradiente-tips");
   position: absolute;
   top: var(--imagen-y, 50%);
   left: var(--imagen-x);
@@ -515,6 +521,8 @@ html:has(.acceso[open]) { overflow: hidden; }
   translate: 0 -50%;
   pointer-events: none;
 }
+.consejo img.tramada { image-rendering: pixelated; }
+.consejo--humo img { filter: none; }
 .consejo--linterna { --imagen-x: 42%; --imagen-ancho: 85%; }
 .consejo--equipo { --imagen-x: -3%; --imagen-ancho: 55%; }
 .consejo--rociador { --imagen-x: 47%; --imagen-ancho: 56%; }
@@ -543,7 +551,7 @@ html:has(.acceso[open]) { overflow: hidden; }
   aspect-ratio: 761 / 957;
   padding: var(--inicio-perfil) 3.5cqw 0;
   font-size: 6.2cqw;
-  line-height: 1.42;
+  line-height: 1.1;
 }
 .perfil h3::before {
   content: "";
@@ -562,6 +570,7 @@ html:has(.acceso[open]) { overflow: hidden; }
   overflow: clip;
 }
 .perfil img {
+  filter: url("#gradiente-tips");
   width: 100%;
   height: auto;
   aspect-ratio: 931 / 957;

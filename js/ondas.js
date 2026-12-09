@@ -99,8 +99,7 @@
     return valor(celda) * (1 - mezcla) + valor(celda + 1) * mezcla;
   }
 
-  function trazarLateral({ bandas: niveles, impulso }, tiempoVisual) {
-    const desplazamiento = .54 * window.scrollY / window.innerHeight;
+  function trazarLateral({ bandas: niveles, impulso }, tiempoVisual, desplazamiento = .54 * window.scrollY / window.innerHeight) {
     const puntos = [];
     for (let i = -6; i <= 166; i += 1) {
       const y = i / 160;
@@ -213,7 +212,7 @@
   }
 
   function dibujar(superficie, tiempo, senal) {
-    const { nodo, canvas, ctx, tipo } = superficie;
+    const { canvas, ctx, tipo } = superficie;
     if (tipo === "contornos" && !senal) return;
     if (superficie.redimensionar) {
       const ancho = canvas.clientWidth;
@@ -227,10 +226,11 @@
     }
 
     const { width: ancho, height: alto } = canvas;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ancho, alto);
     if (tipo === "contornos") dibujarLateral(ctx, ancho, alto, senal);
     else dibujarOnda(ctx, ancho, alto, tiempo, senal);
-    nodo.classList.add("dibujada");
+    return true;
   }
 
   function actualizarFondos() {
@@ -254,9 +254,24 @@
     return capa.classList.contains("activa") && (!acceso.open || capa.dataset.fondo === "inicio");
   }
 
+  const instanteFijo = Math.random() * periodo;
+  const contornoFijo = trazarLateral({ bandas: [0], impulso: 0 }, instanteFijo, 0);
+
+  function requiereDibujo(superficie) {
+    return puedeDibujar(superficie) && (animacionActiva || superficie.redimensionar || !superficie.estatica);
+  }
+
   function animar(ahora) {
     cuadro = 0;
-    if (document.hidden || !animacionActiva) return;
+    if (document.hidden) return;
+    if (!animacionActiva) {
+      for (const superficie of visibles) {
+        if (!requiereDibujo(superficie)) continue;
+        const senal = superficie.tipo === "contornos" ? contornoFijo : null;
+        superficie.estatica = dibujar(superficie, instanteFijo, senal);
+      }
+      return;
+    }
     if (ahora - ultimoDibujo >= intervalo) {
       ultimoDibujo = ahora - ((ahora - ultimoDibujo) % intervalo || 0);
       const datos = window.BatsAudio.senal;
@@ -269,14 +284,15 @@
             ? trazarLateral(datos, ahora / 1000)
             : tipo === "portada" ? trazarSenal(datos, estiloPortada.retorno) : null;
         }
-        dibujar(superficie, ahora / 1000, senales[tipo]);
+        const senal = senales[tipo] ?? (tipo === "contornos" ? contornoFijo : null);
+        dibujar(superficie, ahora / 1000, senal);
       }
     }
     solicitarCuadro();
   }
 
   function solicitarCuadro() {
-    if (!cuadro && !document.hidden && animacionActiva && [...visibles].some(puedeDibujar)) {
+    if (!cuadro && !document.hidden && [...visibles].some(requiereDibujo)) {
       cuadro = requestAnimationFrame(animar);
     }
   }
@@ -311,10 +327,7 @@
     animacionActiva = activa;
     boton.setAttribute("aria-pressed", String(activa));
     boton.title = activa ? "Desactivar animación de ondas" : "Activar animación de ondas";
-    for (const { nodo, canvas } of superficies.values()) {
-      canvas.hidden = !activa;
-      if (!activa) nodo.classList.remove("dibujada");
-    }
+    if (!activa) for (const superficie of superficies.values()) superficie.estatica = false;
     solicitarCuadro();
   }
 
